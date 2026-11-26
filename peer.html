@@ -358,7 +358,23 @@ a{color:inherit}
 
 /* 通用詳情面板：任何一格點下去都是這一塊 */
 .detail-head{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;flex-wrap:wrap}
-.detail-close{font-size:.75rem;color:var(--accent);text-decoration:underline;white-space:nowrap}.loaderr{padding:2rem;text-align:center;color:var(--muted);line-height:1.9}
+.detail-close{font-size:.75rem;color:var(--accent);text-decoration:underline;white-space:nowrap}
+/* AI 產品分頁（資料：peer_product／peer_evolution，由 peer_ai_sheet.py sync 上傳） */
+.pbar{display:flex;gap:.375rem;flex-wrap:wrap;margin-bottom:1rem}
+.pbtn{padding:.375rem .875rem;border:1px solid var(--rule);border-radius:999px;font-size:.8125rem;font-weight:600;color:var(--ink-2);background:#fff}
+.pbtn.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.pco{margin-bottom:1rem}
+.pco-h{display:flex;align-items:baseline;gap:.5rem;margin-bottom:.75rem}
+.pco-h b{font-size:1rem}.pco-h span{font-size:.75rem;color:var(--muted)}
+.pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+@media(max-width:820px){.pgrid{grid-template-columns:1fr}}
+.pcol h4{font-size:.75rem;color:var(--muted);font-weight:700;margin-bottom:.5rem}
+.pitem{border-top:1px solid var(--rule-soft);padding:.5rem 0;font-size:.8125rem}
+.pitem .nm{font-weight:700}.pitem .fn{color:var(--ink-2);margin-top:.125rem}
+.pitem .nt{color:var(--muted);font-size:.75rem;margin-top:.125rem}
+.ttag{display:inline-block;font-size:.625rem;font-weight:700;color:var(--ai);background:#eff6ff;border-radius:.25rem;padding:0 .3125rem;margin-right:.25rem}
+.pevo{font-size:.8125rem;padding:.5rem 0;border-top:1px solid var(--rule-soft)}
+.loaderr{padding:2rem;text-align:center;color:var(--muted);line-height:1.9}
 </style>
     <link rel="stylesheet" href="assets/site.css">
 </head>
@@ -407,6 +423,7 @@ a{color:inherit}
   <nav class="tabs">
     <button class="tab" data-view="main" onclick="go('main')">總覽：集團 × 能力項</button>
     <button class="tab" data-view="one"  onclick="go('one')">單家策略詳頁</button>
+    <button class="tab" data-view="prod" onclick="go('prod')">AI 產品</button>
   </nav>
 
   <section class="panel" id="panel"></section>
@@ -1073,11 +1090,70 @@ function renderTiles() {
 /* ---------- 路由 ---------- */
 function render() {
   document.querySelectorAll('.tabs .tab').forEach(b => b.classList.toggle('active', b.dataset.view === view));
-  document.getElementById('panel').innerHTML = view === 'main' ? renderMain() : renderOne();
+  document.getElementById('panel').innerHTML =
+    view === 'main' ? renderMain() : view === 'one' ? renderOne() : renderProd();
   renderTiles();
   renderDetail();
 }
-function go(v) { view = v; sel = null; closeDrawer(); render(); }
+function go(v) {
+  view = v; sel = null; closeDrawer();
+  if (v === 'prod' && !PROD) return loadProd();
+  render();
+}
+
+/* ---------- AI 產品（產品層級，公開資料＋已確認；控管表資料不會出現在這裡） ---------- */
+let PROD = null, EVO = [], pInd = '銀行', pCat = '';
+const P_INDS = ['證券', '銀行', '人壽', '投信', '期貨'];
+const P_CATS = ['對內-員工', '對外-客戶', '風險控管'];
+async function loadProd() {
+  document.getElementById('panel').innerHTML = '<div class="loaderr">載入中…</div>';
+  try {
+    [PROD, EVO] = await Promise.all(['peer_product', 'peer_evolution'].map(n =>
+      fetch(csvUrl(n)).then(r => { if (!r.ok) throw new Error(`${n}：HTTP ${r.status}`); return r.text(); }).then(parseCSV)));
+  } catch (e) {
+    document.getElementById('panel').innerHTML =
+      `<div class="loaderr">讀不到 AI 產品資料（${esc(e.message)}）。請先跑 <code>uv run peer_ai_sheet.py sync</code>。</div>`;
+    PROD = null;
+    return;
+  }
+  render();
+}
+function pickInd(i) { pInd = i; render(); }
+function pickCat(c) { pCat = pCat === c ? '' : c; render(); }
+function renderProd() {
+  const rows = PROD.filter(r => r['產業'] === pInd);
+  const bar = (items, on, fn) => items.map(([k, label]) =>
+    `<button class="pbtn${on === k ? ' on' : ''}" onclick="${fn}('${jsq(k)}')">${esc(label)}</button>`).join('');
+  const inds = bar(P_INDS.map(i => [i, `${i} ${PROD.filter(r => r['產業'] === i && r['產品名']).length}`]), pInd, 'pickInd');
+  const cats = bar(P_CATS.map(c => [c, c]), pCat, 'pickCat');
+  const item = r => `<div class="pitem"><div class="nm">${esc(r['產品名'] || '—')}</div>
+      <div>${String(r['技術標籤'] || '').split(/[、,]/).map(t => t.trim()).filter(Boolean).map(t => `<span class="ttag">${esc(t)}</span>`).join('')}
+        <span class="nt">${esc(r['運用技術'])}</span></div>
+      <div class="fn">${esc(r['功能'])}</div>
+      ${r['註'] ? `<div class="nt">註：${esc(r['註'])}</div>` : ''}
+      ${String(r['來源URL'] || '').split('\n').filter(Boolean).slice(0, 3).map((u, i) =>
+        `<a class="linkout" href="${esc(u)}" target="_blank" rel="noopener">來源${i + 1}</a> `).join('')}
+      ${r['資料日期'] ? `<span class="nt">${esc(r['資料日期'])}</span>` : ''}</div>`;
+  const comps = [...new Set(rows.map(r => r['公司']))];
+  const cards = comps.map(c => {
+    const rs = rows.filter(r => r['公司'] === c);
+    const none = rs.filter(r => !r['產品名'] && !r['類別']);
+    const cols = (pCat ? [pCat] : P_CATS).map(cat => {
+      const xs = rs.filter(r => r['類別'] === cat);
+      return `<div class="pcol"><h4>${cat}（${xs.length}）</h4>${xs.map(item).join('') || '<div class="empty">未見公開資訊</div>'}</div>`;
+    }).join('');
+    const evo = EVO.filter(e => e['公司'] === c).map(e => `<div class="pevo">${esc(e['原產品'])}${e['原產品年份'] ? `（${esc(e['原產品年份'])}）` : ''}
+      → <b>${esc(e['AI化後產品'])}</b>${e['AI化年份'] ? `（${esc(e['AI化年份'])}）` : ''}　<span class="nt">${esc(e['加入技術'])}</span>
+      <a class="linkout" href="${esc(e['來源'])}" target="_blank" rel="noopener">來源</a></div>`).join('');
+    return `<div class="card card-pad pco"><div class="pco-h"><b>${esc(c)}</b>
+        <span>${rs[0]['群組'] ? esc(rs[0]['群組']) + '・' : ''}${rs[0]['排名'] ? '第 ' + esc(rs[0]['排名']) + ' 名' : ''}</span></div>
+      ${none.map(r => `<div class="empty">${esc(r['功能'])}</div>`).join('')}
+      ${rs.length > none.length ? `<div class="pgrid" style="${pCat ? 'grid-template-columns:1fr' : ''}">${cols}</div>` : ''}
+      ${evo ? `<div style="margin-top:.75rem"><div class="sec-title">AI 演進</div>${evo}</div>` : ''}</div>`;
+  }).join('');
+  return `<div class="pbar">${inds}</div><div class="pbar">${cats}</div>${cards}
+    <p class="footnote">同業資料來自公開資料，依各產業 TOP5 排序；每列都經人工對過原文。元大內部資料不在此頁。</p>`;
+}
 const FSET = {t: () => fT, p: () => fP, sector: () => fS};
 function toggleFilter(field, id) {
   const set = FSET[field]();
@@ -1119,7 +1195,7 @@ async function boot() {
   ALL_QS = quarterRange(D.rows.flatMap(datesOf));
   SECTORS = buildSectors();
   who = ME;
-  render();
+  location.hash === '#prod' ? go('prod') : render();
 }
 boot();
 </script>

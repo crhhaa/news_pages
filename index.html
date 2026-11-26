@@ -844,7 +844,8 @@
                 </button>
             </div>`;
 
-        let rawDate = article['發布日期']||article['日期']||'';
+        // 「日期」是週次 key（週一），不是文章發布日期，不可拿來 fallback
+        let rawDate = article['發布日期']||'';
         if (/^\d{8}$/.test(rawDate)) rawDate = `${rawDate.substring(0,4)}-${rawDate.substring(4,6)}-${rawDate.substring(6,8)}`;
 
         const hashtagsHtml = article['hashtags']

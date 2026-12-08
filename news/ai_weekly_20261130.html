@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 週報 2026-W49</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+/* W47 v2 版面（試排）：每則新聞的第一屏 = 結論標題 → 白話說明 → 重點｜時間線｜對金融業 三欄並排；
+   背景（其他報導）與本站分析常駐在下方，左右並排。仍不用卡片、陰影、大數字。 */
+:root {
+  --brand-900: #0f2460; --brand-700: #1e3a8a; --brand-600: #1e40af; --brand-500: #2563eb;
+  --accent: #f97316; --accent-ink: #c2410c;
+  --ink: #0f172a; --ink-2: #334155; --muted: #64748b; --faint: #94a3b8;
+  --page: #f8fafc; --surface: #ffffff; --rule: #e2e8f0;
+  --tint-orange: #fff7ed;
+  --nav: 3.5rem; --side: 13rem;
+}
+html { scroll-behavior: smooth; scroll-padding-top: calc(var(--nav) + 1rem); }
+body { line-height: 1.75; }
+main { background: var(--surface); }
+main a { color: inherit; }
+:focus-visible { outline: 2px solid var(--brand-500); outline-offset: 3px; border-radius: .2rem; }
+
+/* 左側目錄（純文字） */
+.side { display: none; }
+@media (min-width: 1100px) {
+  .side { display: block; position: fixed; top: var(--nav); bottom: 0; left: 0; width: var(--side); z-index: 5;
+          padding: 2rem 1.25rem; background: var(--page); border-right: 1px solid var(--rule); overflow-y: auto; }
+  main, body > div:has(> a[href="../news.html"]) { margin-left: var(--side); }
+}
+@media (min-width: 1024px) and (max-width: 1099px) { html body:has(#toc) #pgTocBtn.ready { display: inline-flex; } }
+.side .brand { font-weight: 800; color: var(--ink); }
+.side .when { font-size: .8rem; color: var(--faint); font-variant-numeric: tabular-nums; }
+.side ol { list-style: none; padding: 0; margin: 1.5rem 0 0; }
+.side li + li { margin-top: .1rem; }
+.side .grp { margin-top: 1.1rem; font-size: .76rem; color: var(--faint); }
+.side a { display: block; padding: .2rem 0; color: var(--muted); text-decoration: none; font-size: .9rem; line-height: 1.5; transition: color .2s; }
+.side a:hover { color: var(--ink); }
+.side a[aria-current="true"] { color: var(--brand-700); font-weight: 700; }
+
+/* 版心 */
+.wrap { max-width: 74rem; margin: 0 auto; padding: 0 1.25rem; }
+@media (min-width: 768px) { .wrap { padding: 0 2.5rem; } }
+.sec { padding: 2.25rem 0; border-top: 1px solid var(--rule); }
+@media (min-width: 1100px) { .sec { padding: 2.75rem 0; } }
+
+/* 字級 */
+.h2 { font-size: clamp(1.3rem, 2vw, 1.65rem); font-weight: 800; line-height: 1.35; color: var(--ink); letter-spacing: -.01em; max-width: 30em; }
+.lede { margin-top: .5rem; font-size: 1.02rem; color: var(--ink-2); max-width: 40em; }
+.lane { display: block; margin-bottom: .3rem; font-size: .88rem; font-weight: 700; color: var(--accent-ink); }
+h3.sub { font-size: .85rem; font-weight: 700; color: var(--muted); margin-bottom: .5rem; }
+.src { margin-top: 1rem; font-size: .78rem; color: var(--faint); }
+.src a { color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
+.guess { font-size: .78rem; color: var(--faint); }
+
+/* 封面：滿版深色帶 */
+.cover { padding: 2.25rem 0 2rem; }
+@media (min-width: 1100px) { .cover { padding: 2.75rem 0 2.5rem; } }
+.cover h1 { font-size: 1rem; font-weight: 700; color: #fdba74; }
+.cover .sub { font-size: .9rem; color: rgba(255,255,255,.65); font-variant-numeric: tabular-nums; }
+.cover .lead { margin-top: .9rem; border: 0; padding: 0; }
+.cover .lead p { font-size: clamp(1.4rem, 2.6vw, 2.1rem); font-weight: 800; line-height: 1.35; color: #fff; letter-spacing: -.01em; max-width: 22em; }
+.three { margin-top: 1.5rem; list-style: none; padding: 0; display: grid; gap: 1.5rem; }
+@media (min-width: 900px) { .three { grid-template-columns: repeat(3, 1fr); gap: 0; } .three li { padding: 0 1.75rem; border-left: 1px solid rgba(255,255,255,.22); } .three li:first-child { padding-left: 0; border-left: 0; } }
+.three a { text-decoration: none; color: #fff; }
+.three b { display: block; font-size: 1.12rem; line-height: 1.5; }
+.three span { display: block; margin-top: .4rem; font-size: .92rem; color: rgba(255,255,255,.75); }
+.three a:hover b { text-decoration: underline; text-underline-offset: 4px; }
+
+/* 因果地圖：共用日期軸的泳道圖 */
+.lanes { margin-top: 2rem; }
+.axis, .lrow { display: grid; grid-template-columns: 7.5rem repeat(8, minmax(0, 1fr)); column-gap: .5rem; }
+.axis { font-size: .74rem; font-weight: 700; color: var(--faint); font-variant-numeric: tabular-nums; padding-bottom: .4rem; border-bottom: 1px solid var(--rule); }
+.axis .wk { color: var(--accent-ink); }
+.lrow { position: relative; padding: 1.1rem 0; border-bottom: 1px solid var(--rule); align-items: start; }
+.lrow::before { content: ""; position: absolute; left: 8rem; right: 0; top: 1.62rem; height: 2px; background: var(--rule); }
+.lrow .ln { font-weight: 800; color: var(--ink); line-height: 1.4; }
+.lrow .ln span { display: block; font-size: .78rem; font-weight: 500; color: var(--muted); }
+.ev { position: relative; padding-top: 1.1rem; font-size: .8rem; line-height: 1.45; color: var(--ink-2); }
+.ev::before { content: ""; position: absolute; top: .22rem; left: 0; width: .8rem; height: .8rem; border-radius: 50%; background: var(--surface); border: 2.5px solid var(--brand-500); }
+.ev.now::before { background: var(--accent); border-color: var(--accent); }
+.ev .d { display: none; }
+@media (max-width: 899px) {
+  .axis { display: none; }
+  .lrow { grid-template-columns: 1fr; row-gap: .5rem; }
+  .lrow::before { display: none; }
+  .lrow > div:empty { display: none; }
+  .ev { padding: 0 0 0 1.3rem; }
+  .ev::before { top: .3rem; }
+  .ev .d { display: inline; margin-right: .4rem; font-weight: 700; color: var(--brand-500); }
+  .ev.now .d { color: var(--accent-ink); }
+}
+
+
+/* 巨頭算盤：表格，「這週做了什麼」用列點 */
+.ledger { margin-top: 1.25rem; width: 100%; border-collapse: collapse; font-size: .95rem; }
+.ledger th { text-align: left; font-size: .8rem; font-weight: 700; color: var(--muted); padding: 0 1rem .6rem 0; border-bottom: 1px solid var(--ink-2); }
+.ledger td { padding: .9rem 1rem .9rem 0; border-bottom: 1px solid var(--rule); vertical-align: top; color: var(--ink-2); }
+.ledger td:first-child { font-weight: 800; color: var(--ink); white-space: nowrap; }
+.ledger td:first-child a { text-decoration: none; }
+.ledger td:first-child a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.ledger td:last-child { color: var(--muted); }
+.ledger .pts li { margin: 0 0 .25rem; }
+@media (max-width: 700px) {
+  .ledger thead { display: none; }
+  .ledger tr { display: block; padding: .8rem 0; border-bottom: 1px solid var(--rule); }
+  .ledger td { display: block; padding: .1rem 0; border: 0; }
+}
+
+/* 單則 */
+.body2 { margin-top: 1.25rem; display: grid; gap: 1.5rem; }
+@media (min-width: 900px) { .body2 { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 2.5rem; }
+                            .body2 > .take { grid-column: 1 / -1; } }
+@media (min-width: 1100px) { .body2:has(> .take) { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr); gap: 2rem; }
+                             .body2 > .take { grid-column: auto; } }
+.take { border-left: 3px solid var(--accent); padding-left: 1rem; }
+.take h3.sub { color: var(--accent-ink); }
+.take p { color: var(--ink); font-size: .95rem; line-height: 1.7; }
+
+/* 事實｜推論：兩欄表；表下方接「對金融業」列點 */
+.reason { margin-top: 1.5rem; width: 100%; border-collapse: collapse; font-size: .92rem; }
+.reason caption { caption-side: top; text-align: left; font-size: .85rem; font-weight: 700; color: var(--muted); padding-bottom: .5rem; }
+.reason th { text-align: left; font-size: .8rem; font-weight: 700; color: var(--muted); padding: 0 1rem .5rem 0; border-bottom: 1px solid var(--ink-2); }
+.reason th:nth-child(1) { width: 56%; } .reason th:nth-child(2) { color: var(--accent-ink); }
+.reason td { padding: .8rem 1rem .8rem 0; border-bottom: 1px solid var(--rule); vertical-align: top; color: var(--ink-2); line-height: 1.65; }
+.reason td .pts { margin: 0; } .reason td .pts li { margin: 0 0 .4rem; }
+.reason .inf { background: var(--tint-orange); padding-left: .8rem; color: var(--ink); }
+.reason .inf .n { display: block; font-size: .74rem; font-weight: 700; color: var(--accent-ink); }
+.reason .inf b { margin-right: .4rem; }
+.fin2 { margin-top: 1.25rem; padding: 1rem 1.25rem; background: #eff4ff; border-radius: .4rem; }
+.fin2 h3.sub { color: var(--brand-700); margin-bottom: .1rem; }
+.fin2 .basis { font-size: .8rem; color: var(--muted); margin-bottom: .4rem; }
+.fin2 .pts li { color: var(--ink); }
+@media (max-width: 899px) {
+  .reason thead { display: none; }
+  .reason tr { display: block; padding: .6rem 0; border-bottom: 1px solid var(--rule); }
+  .reason td { display: block; border: 0; padding: .4rem .6rem; }
+  .reason td::before { content: attr(data-label); display: block; font-size: .74rem; font-weight: 700; color: var(--muted); }
+}
+.pts { list-style: disc; padding-left: 1.15rem; }
+.pts li { margin: .3rem 0; }
+.pts li::marker { color: var(--faint); }
+.pts b { color: var(--ink); margin-right: .5rem; }
+.sumlist { margin-top: 1rem; } .sumlist li { margin: .8rem 0; } .sumlist a { text-decoration: none; } .sumlist a:hover b { text-decoration: underline; text-underline-offset: 3px; }
+.sumlist .fi { display: block; color: var(--muted); font-size: .9rem; margin-top: .15rem; }
+.fin { margin-top: 1.75rem; padding-top: 1.25rem; border-top: 1px solid var(--rule); }
+.fin p { color: var(--ink); }
+.term { margin-top: .6rem; font-size: .88rem; color: var(--muted); }
+.term b { color: var(--ink-2); margin-right: .3rem; }
+
+/* 背景（其他報導，事實）與本站分析（推論）分開標示 */
+.bg { margin-top: 2rem; max-width: 46em; }
+.bg .pts li, .ana .pts li { margin: .45rem 0; font-size: .94rem; }
+.cite { display: inline-block; margin-left: .4rem; font-size: .76rem; color: var(--faint); }
+.ana { margin-top: 1.5rem; max-width: 46em; padding: 1rem 1.25rem; background: var(--tint-orange); border-radius: .4rem; }
+.ana h3.sub { color: var(--accent-ink); margin-bottom: .2rem; }
+.ana p + p { margin-top: .5rem; }
+
+/* 直式時間線（只放相關事件） */
+.vt { list-style: none; padding: 0; margin: 0; position: relative; }
+.vt::before { content: ""; position: absolute; left: 5.35rem; top: .5rem; bottom: .5rem; width: 2px; background: var(--rule); }
+.vt li { position: relative; display: grid; grid-template-columns: 4.6rem 1fr; column-gap: 1.6rem; padding: .15rem 0 .55rem; }
+.vt li::before { content: ""; position: absolute; left: 5.02rem; top: .42rem; width: .85rem; height: .85rem; border-radius: 50%; background: var(--surface); border: 2.5px solid var(--brand-500); }
+.vt li.now::before { background: var(--accent); border-color: var(--accent); }
+.vt li.next::before { border-style: dashed; border-color: var(--faint); }
+.vt .d { font-size: .8rem; font-weight: 700; color: var(--brand-500); font-variant-numeric: tabular-nums; text-align: right; padding-top: .15rem; }
+.vt li.now .d { color: var(--accent-ink); }
+.vt li.next .d { color: var(--muted); }
+.vt p { font-size: .88rem; line-height: 1.55; color: var(--ink-2); }
+.vt b { color: var(--ink); margin-right: .45rem; }
+
+/* 同業：國泰證券主圖 */
+.feature { margin-top: 1.25rem; display: grid; gap: 2rem; }
+@media (min-width: 900px) { .feature { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 2.5rem; align-items: start; } }
+.feature figure img { width: 100%; height: auto; border-radius: .4rem; display: block; }
+.feature figcaption { margin-top: .5rem; font-size: .8rem; color: var(--muted); }
+.co { font-size: .88rem; font-weight: 700; color: var(--accent-ink); }
+.h3 { font-size: 1.3rem; font-weight: 800; color: var(--ink); line-height: 1.45; margin-top: .2rem; }
+.duo { margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--rule); display: grid; gap: 2rem; }
+@media (min-width: 900px) { .duo { grid-template-columns: 1fr 1fr; gap: 0; } .duo > div + div { padding-left: 2.5rem; border-left: 1px solid var(--rule); } .duo > div:first-child { padding-right: 2.5rem; } }
+.duo .h3 { font-size: 1.15rem; }
+.duo p { margin-top: .5rem; }
+
+/* 建議 */
+.premise { margin-top: .8rem; font-size: .92rem; color: var(--brand-700); font-weight: 600; }
+.recs { margin-top: 1.25rem; list-style: none; padding: 0; counter-reset: r; display: grid; gap: 0 2rem; }
+@media (min-width: 900px) { .recs { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.recs > li { counter-increment: r; display: grid; grid-template-columns: 2.25rem 1fr; padding: 1.1rem 0; border-top: 1px solid var(--rule); }
+.recs > li::before { content: counter(r); font-size: 1.6rem; font-weight: 800; color: var(--accent); line-height: 1.2; }
+.recs h3 { font-size: 1.15rem; font-weight: 800; color: var(--ink); line-height: 1.5; }
+.recs p { margin-top: .35rem; }
+.recs .why { font-size: .85rem; color: var(--muted); }
+.recs .why a { color: var(--brand-700); text-decoration: underline; text-underline-offset: 3px; }
+
+.short { list-style: none; padding: 0; margin-top: .75rem; }
+.short li { padding: .6rem 0; border-top: 1px solid var(--rule); }
+.short .d { margin-right: .5rem; font-size: .8rem; font-weight: 700; color: var(--brand-500); }
+.short b { color: var(--ink); margin-right: .4rem; }
+.short a { color: var(--muted); font-size: .78rem; margin-left: .3rem; text-decoration: underline; text-underline-offset: 3px; }
+
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+@media print { .side { display: none; } main { margin: 0; } .sec { break-inside: avoid; } }
+</style>
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/terms.js" defer></script>
+</head>
+<body class="bg-slate-50 text-gray-800">
+<!--NAV:START-->
+<nav class="text-white sticky top-0 z-50" style="background:linear-gradient(135deg,#0f2460 0%,#1e3a8a 50%,#1e40af 100%);box-shadow:0 2px 20px rgba(0,0,0,.25)">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6">
+    <div class="flex items-center justify-between h-14">
+      <a href="../index.html" class="flex items-center gap-2.5 flex-shrink-0 group">
+        <div class="w-7 h-7 rounded-lg bg-orange-500 flex items-center justify-center flex-shrink-0">
+          <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+        </div>
+        <span class="text-sm font-bold tracking-widest group-hover:text-orange-300 transition-colors">數金情報站</span>
+      </a>
+      <div class="hidden md:flex items-center gap-6 text-sm font-medium">
+        <a href="../index.html" class="text-white/75 hover:text-orange-300 transition-colors flex items-center gap-1.5"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>AI 趨勢</a><a href="../watch.html" class="text-white/75 hover:text-orange-300 transition-colors flex items-center gap-1.5"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>全球金融科技觀測</a><a href="../peer.html" class="text-white/75 hover:text-orange-300 transition-colors flex items-center gap-1.5"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2"/></svg>同業概觀</a><a href="../news.html" class="text-orange-300 font-semibold transition-colors flex items-center gap-1.5"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m0 0h2a2 2 0 012 2v9a2 2 0 01-2 2h-2m0-13v13M9 8h4m-4 4h4m-4 4h2"/></svg>AI 新聞深度解讀</a><a href="../docs.html" class="text-white/75 hover:text-orange-300 transition-colors flex items-center gap-1.5"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>前沿模型介紹</a><a href="../classroom.html" class="text-white/75 hover:text-orange-300 transition-colors flex items-center gap-1.5"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5z"/></svg>AI 小學堂</a>
+      </div>
+      <button id="navToggle" class="md:hidden p-2 rounded-lg hover:bg-white/10 transition-colors" aria-label="Menu">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+    </div>
+  </div>
+  <div id="navMenu" class="hidden md:hidden border-t border-white/10">
+    <div class="max-w-7xl mx-auto px-4 py-3 space-y-1 text-sm">
+      <a href="../index.html" class="block text-white/70 hover:text-white py-2">AI 趨勢</a><a href="../watch.html" class="block text-white/70 hover:text-white py-2">全球金融科技觀測</a><a href="../peer.html" class="block text-white/70 hover:text-white py-2">同業概觀</a><a href="../news.html" class="block text-orange-300 font-semibold py-2">AI 新聞深度解讀</a><a href="../docs.html" class="block text-white/70 hover:text-white py-2">前沿模型介紹</a><a href="../classroom.html" class="block text-white/70 hover:text-white py-2">AI 小學堂</a>
+    </div>
+  </div>
+</nav>
+<script>document.getElementById('navToggle').addEventListener('click',()=>document.getElementById('navMenu').classList.toggle('hidden'));</script>
+<!--NAV:END-->
+
+
+<nav class="side" id="toc" aria-label="目錄">
+  <div class="brand">AI 週報 2026-W49</div>
+  <div class="when">2026 / 11 / 30 – 12 / 06</div>
+  <ol>
+    <li><a href="#top">封面</a></li>
+    <li><a href="#summary">重點摘要</a></li>
+    <li class="grp">國際巨頭</li>
+    <li><a href="#c1">AI 找出加密弱點</a></li>
+    <li><a href="#c2">黃仁勳參院作證</a></li>
+    <li><a href="#c3">Claude 進客戶機房</a></li>
+    <li><a href="#c4">dots 代刷卡</a></li>
+    <li><a href="#c5">Copilot 單獨賣</a></li>
+    <li class="grp">台灣與金融</li>
+    <li><a href="#peers">台灣 AI</a></li>
+    <li><a href="#fin">OTP 將退場</a></li>
+    <li class="grp">收尾</li>
+    <li><a href="#recs">對元大的建議</a></li>
+    <li><a href="#ledger">巨頭算盤</a></li>
+  </ol>
+</nav>
+
+<main data-auto-terms>
+
+<!-- 封面：build_news.py 從這個 <header> 讀 h1、下一行 p、border-l-4 裡的導言 -->
+<header class="hero-bg" id="top"><div class="wrap cover">
+  <h1>AI 週報 2026-W49</h1>
+  <p class="sub">11/30 – 12/06　國際巨頭 5 則、台灣 3 則、金融監理 1 則</p>
+  <div class="lead border-l-4">
+    <p>AI 找出加密技術弱點、黃仁勳赴參院作證、AWS 把 Claude 放進客戶機房、金管會表示 OTP 將退場</p>
+  </div>
+</div></header>
+
+<!-- 重點摘要 -->
+<section class="sec" id="summary"><div class="wrap">
+  <h2 class="h2">重點摘要</h2>
+  <ul class="pts sumlist">
+    <li><a href="#c1"><b>AI 找出加密弱點</b></a>OpenAI 與 Anthropic 說，測試中的模型找到部分加密技術的數學弱點。美國國安局等機關要求加速改用後量子密碼，兩家公司把自家遷移提前到 2027 年上半年。<span class="fi">對金融業（本站分析）：先盤點用了哪些加密、存在哪些系統，長期保存的敏感資料優先處理。</span></li>
+    <li><a href="#c2"><b>黃仁勳參院作證</b></a>黃仁勳在參議院銀行委員會說，他相信裝有輝達晶片的電腦正被走私。同週彭博報導，技嘉製造的 GB300 機櫃出現在上海，還被拿去向銀行抵押借款。<span class="fi">對金融業（本站分析）：AI 伺服器當擔保品時，要能確認設備實際在哪裡、出口許可是否有效。</span></li>
+    <li><a href="#c3"><b>Claude 進客戶機房</b></a>AWS 透過 AI Factories，把 Claude 模型放進客戶自己的資料中心執行；同場推出讓每個 AI 代理有獨立身分的 IAM for agents。<span class="fi">對金融業（本站分析）：資料不能離開機房的工作多了選項，評估重點在隔離機制與維運責任怎麼分。</span></li>
+    <li><a href="#c4"><b>dots 代刷卡</b></a>ChatGPT 的個人代理 dots 開放給全球 Plus 用戶。美國用戶可以讓它在核准後用 ChatGPT Wallet 結帳，Wallet 由四家卡組織與發卡機構參與建置。<span class="fi">對金融業（本站分析）：交易可能由代理發起，授權與爭議處理要分得出是本人還是代理。</span></li>
+    <li><a href="#c5"><b>Copilot 單獨賣</b></a>微軟 12 月 1 日起單獨販售 Copilot，不必先訂 Microsoft 365。前一天亞馬遜發表自家的 AI 文件、試算表、簡報。<span class="fi">對金融業（本站分析）：辦公室 AI 助理的選擇變多，評估時要一起看資料存放位置與當機時的替代流程。</span></li>
+    <li><a href="#peers"><b>台灣 AI</b></a>國泰人壽在國際精算師大會發表 8 項 AI 應用；國泰產險 3 項核保理賠系統取得發明專利；玉山、台新獲臺灣AI影響力大獎。<span class="fi">對金融業（本站分析）：同業開始公布測試題數與正確率，AI 應用的評估方式可以參考。</span></li>
+    <li><a href="#fin"><b>OTP 將退場</b></a>金管會主委在立法院表示，銀行將改採更高階的數位身分認證，不再使用 OTP 簡訊驗證；書面報告要求代理 AI 涉及交易時由人工最後確認。<span class="fi">對金融業（本站分析）：換掉 OTP 之外，手機被遠端操控的情況還要靠交易行為偵測。</span></li>
+  </ul>
+</div></section>
+
+<!-- c1 -->
+<section class="sec" id="c1"><div class="wrap">
+  <span class="lane">國際巨頭</span>
+  <h2 class="h2">AI 模型找出部分加密技術的弱點，美國政府要求加速改用後量子密碼</h2>
+  <p class="lede">網路銀行連線、App 登入、數位憑證，背後都靠以數學難題為基礎的加密技術保護。OpenAI 與 Anthropic 12 月 5 日發表聯合聲明，兩家的研究人員在測試尚未發布的模型時，各自找到部分加密技術在數學上的弱點。美國國家安全局（NSA）等三個機關 12 月 2 日已要求加速改用後量子密碼（新一代加密標準，原本是為了防範未來的量子電腦而設計）。</p>
+  <div class="body2">
+    <div>
+      <h3 class="sub">新聞重點</h3>
+      <ul class="pts">
+        <li>兩家公司說，弱點存在於底層數學，一直都在，對大眾不構成立即威脅</li>
+        <li>發現已通報美國政府；研究成果限制存取，不公布方法與確切的發現時間</li>
+        <li>自家系統的遷移時程，從原本的數年後提前到 2027 年上半年，關鍵系統更早完成</li>
+        <li>加強商用與內部模型的防護，避免模型被用來協助開發攻擊常用加密的新方法</li>
+        <li>兩家表示，後量子密碼標準的數學原理不同，沒有相同的弱點</li>
+      </ul>
+    </div>
+    <ol class="vt">
+      <li><span class="d">6 月</span><p><b>美國行政命令加速遷移</b>金管會同月發布金融業後量子密碼遷移參考指引</p></li>
+      <li><span class="d">11 / 30</span><p><b>Anthropic 公布研究</b>指出兩項後量子標準的理論弱點</p></li>
+      <li><span class="d">12 / 02</span><p><b>NSA 等三機關聯合聲明</b>NSA 同日要求國安系統立即加速遷移；科技公司隨後聯合表態支持</p></li>
+      <li><span class="d">12 / 04</span><p><b>Cloudflare 把目標提前到 2027 年</b></p></li>
+      <li class="now"><span class="d">12 / 05</span><p><b>OpenAI、Anthropic 聯合聲明</b></p></li>
+      <li class="next"><span class="d">2027</span><p>1 月 1 日起，美國國安系統新採購須使用抗量子演算法</p></li>
+    </ol>
+  </div>
+  <table class="reason">
+    <caption>為什麼政府急著要大家換</caption>
+    <thead><tr><th>事實（其他報導）</th><th>本站推論（非新聞內容）</th></tr></thead>
+    <tbody>
+      <tr><td data-label="事實（其他報導）"><ul class="pts"><li><b>政府的說法</b>NSA、網路安全暨基礎設施安全局（CISA）與國家網路總監辦公室的聯合聲明說，近期 AI 進展「不構成立即且廣泛的威脅」，但產業與政府有責任合作，儘速升級數位基礎設施。政府沒有公布是哪些業者、哪些演算法。<span class="cite">iThome 12/3</span></li><li><b>先蒐集、後解密</b>NSA 警告，對手已經在蒐集加密資訊，等到有能力時再解密。<span class="cite">科技新報 12/3</span></li></ul></td><td data-label="本站推論" class="inf"><span class="n">推論 1</span><b>為什麼現在就要換</b>量子電腦還在實驗階段，但 AI 解數學題的進度很難預估。今天被截取保存的加密資料，日後被解開一樣算外洩，所以要在被破解之前就換。</td></tr>
+      <tr><td data-label="事實（其他報導）"><ul class="pts"><li><b>Cloudflare 提前兩年</b>全面改用後量子密碼的目標從 2029 年提前到 2027 年，也要求關鍵供應商用後量子密碼保護它的資料。<span class="cite">SecurityBrief 12/4</span></li><li><b>難在驗證身分</b>Cloudflare 說，73% 的人為連線已使用後量子加密，下一步是驗證身分用的憑證與權杖。<span class="cite">SecurityBrief 12/4</span></li><li><b>不能當演習</b>Cloudflare 執行長普林斯說，企業應立即著手轉換，不能再將警訊視為演習。<span class="cite">聯合新聞網 12/3</span></li></ul></td><td data-label="本站推論" class="inf"><span class="n">推論 2</span><b>對其他巨頭</b>網路基礎設施業者先動，雲端、瀏覽器與軟體供應商都得跟上。大型業者開始把後量子密碼列為供應商條件，供應鏈上的每一家都會被問到時程。</td></tr>
+      <tr><td data-label="事實（其他報導）"><ul class="pts"><li><b>市場先反應</b>比特幣 12 月 5 日一度跌到 40,906.74 美元，是 2024 年 1 月以來低點，比 11 月 4 日跌約 50%；渣打把 2027 年比特幣預測從 20 萬美元減半為 10 萬美元。<span class="cite">CNBC 12/6</span></li><li><b>英國的建議</b>英國國家網路安全中心執行長 Horne 說，現在就能做的包括採用該中心建議的 TLS 後量子設定，並了解雲端服務商的後量子計畫。<span class="cite">CyberScoop 12/3</span></li></ul></td><td data-label="本站推論" class="inf"><span class="n">推論 3</span><b>影響先落在金融</b>加密資產最直接依賴密碼學，價格已經反映了這個風險。銀行的連線、憑證與簽章用到的加密更多，遷移的工程量也更大。</td></tr>
+    </tbody>
+  </table>
+  <div class="fin2">
+    <h3 class="sub">對金融業（本站分析）</h3>
+    <p class="basis">依據上表推論 1、2</p>
+    <ul class="pts"><li>金管會 6 月的指引要求建立密碼技術清單（CBOM），列出用了哪些演算法、金鑰、憑證。指引的終點是 2035 年，這週的事件讓盤點更值得提早做，以網路銀行登入、數位憑證簽章這類場景為例。</li><li>長期保存的帳戶與交易資料，受「先蒐集、後解密」影響最大，可以優先評估。</li><li>委外與雲端供應商的後量子時程，可以在續約時先問清楚。</li></ul>
+  </div>
+  <p class="src">來源：<a href="https://techcrunch.com/2026/12/05/openai-and-anthropic-say-newfound-cryptography-vulnerabilities-arent-an-immediate-threat">TechCrunch 12/5</a>｜<a href="https://www.cnbc.com/2026/12/06/openai-anthropic-accelerating-efforts-to-prevent-cryptography-attacks.html">CNBC 12/6</a>｜<a href="https://www.ithome.com.tw/news/180987">iThome 12/3</a>｜<a href="https://technews.tw/?p=1659138">科技新報 12/3</a>｜<a href="https://cyberscoop.com/nsa-post-quantum-cryptography-advisory/">CyberScoop 12/3</a>｜<a href="https://securitybrief.asia/story/cloudflare-brings-forward-post-quantum-target-to-2027">SecurityBrief 12/4</a>｜<a href="https://udn.com/news/story/6809/9919113">聯合新聞網 12/3</a>｜<a href="https://www.ithome.com.tw/news/176824">iThome（金管會指引）6/24</a></p>
+</div></section>
+
+<!-- c2 -->
+<section class="sec" id="c2"><div class="wrap">
+  <span class="lane">國際巨頭</span>
+  <h2 class="h2">黃仁勳在參議院作證，說他相信裝有輝達晶片的電腦正被走私</h2>
+  <p class="lede">黃仁勳 11 月 23 日復任執行長後，這週兩度到國會。12 月 3 日在參議院銀行委員會公開作證，兩黨參議員質疑他的說法與輝達的出口管控。委員會主席表示，不反對對輝達全體董事發出傳票。</p>
+  <div class="body2">
+    <div>
+      <h3 class="sub">新聞重點</h3>
+      <ul class="pts">
+        <li>開場說自己「直到最近才看清輝達在地緣政治中的位置」</li>
+        <li>回答參議員時說：「很遺憾，我確實相信有裝著我們晶片的電腦被走私。」</li>
+        <li>說單靠一家公司無法阻止走私，需要業界與政府合作；輝達已要求客戶使用追蹤晶片的軟體</li>
+        <li>否認與川普有讓他復職的交易；承認依律師建議，沒有向政府申報與黃樂（Alice Huang）的關係</li>
+      </ul>
+    </div>
+    <ol class="vt">
+      <li><span class="d">11 / 23</span><p><b>黃仁勳復任</b></p></li>
+      <li><span class="d">11 / 29</span><p><b>彭博報導 GB300 現身上海</b>技嘉當晚澄清</p></li>
+      <li><span class="d">12 / 01</span><p><b>眾議院兩委員會閉門訪談</b></p></li>
+      <li><span class="d">12 / 02</span><p><b>輝達法務長赴眾院</b></p></li>
+      <li class="now"><span class="d">12 / 03</span><p><b>參院銀行委員會公開作證</b></p></li>
+      <li class="next"><span class="d">12 / 09</span><p>眾院情報委員會要求他出席機密聽證</p></li>
+      <li class="next"><span class="d">12 / 17</span><p>商務部長 Lutnick 赴參院銀行委員會</p></li>
+    </ol>
+  </div>
+  <table class="reason">
+    <caption>為什麼風波還沒結束</caption>
+    <thead><tr><th>事實（其他報導）</th><th>本站推論（非新聞內容）</th></tr></thead>
+    <tbody>
+      <tr><td data-label="事實（其他報導）"><ul class="pts"><li><b>眾院不滿意</b>眾院外交委員會主席 Mast 說，閉門訪談中最常聽到的是「我不記得」「我不知道」，並說輝達的管控像一家做遊戲晶片的公司。<span class="cite">NPR 12/3</span></li><li><b>說法有出入</b>議員說，輝達法務長 Teter 隔天的證詞與黃仁勳矛盾，讓他們懷疑輝達遵循美國法規的嚴謹程度。<span class="cite">NPR 12/3</span></li></ul></td><td data-label="本站推論" class="inf"><span class="n">推論 1</span><b>調查往內控延伸</b>復任靠的是政府表態，國會要的是輝達出口管控的實際做法。執行長與法務長說法不一致，調查會從個人轉向董事會與公司內控。</td></tr>
+      <tr><td data-label="事實（其他報導）"><ul class="pts"><li><b>機櫃被拿去抵押</b>報導指上海一家企業把一組 GB300 NVL72 機櫃抵押給 Shanghai Innovation Bank，借得 9,600 萬人民幣；彭博用序號查公開保固資料庫，確認由技嘉製造。<span class="cite">科技新報 11/30</span></li><li><b>技嘉的說法</b>這台是 2025 年底出貨給馬來西亞客戶的樣本機，出口前已取得許可；「機器為何會出現在上海，沒有人知道；我們也是受害者」。技嘉說今年換了 KYC 系統，可以查到 3 至 4 層股東。<span class="cite">經濟日報 11/30</span></li></ul></td><td data-label="本站推論" class="inf"><span class="n">推論 2</span><b>出貨後的流向是破口</b>組裝廠的客戶審查做在出貨前，機器出貨後去了哪裡，目前沒有人追得到。輝達要求客戶裝追蹤軟體，補的就是這一段。台灣伺服器廠之後可能被要求提出更多流向證明。</td></tr>
+      <tr><td data-label="事實（其他報導）"><ul class="pts"><li><b>商務部也被檢視</b>商務部去年就調查 Megaspeed，上個月才把它列入限制名單，批評者認為動作太慢。<span class="cite">CBS News 12/3</span></li><li><b>傳喚部長</b>參議員 Tillis 動議授權傳喚 Lutnick，以防他 12 月 17 日不出席；明年 1 月民主黨接掌參院，Warren 預計主持這個委員會。<span class="cite">CBS News 12/3</span></li></ul></td><td data-label="本站推論" class="inf"><span class="n">推論 3</span><b>對其他巨頭</b>調查範圍從輝達擴大到商務部怎麼發出口許可。超微與自研晶片的雲端業者，出口與客戶審查都會被用同一套標準檢視。</td></tr>
+    </tbody>
+  </table>
+  <div class="fin2">
+    <h3 class="sub">對金融業（本站分析）</h3>
+    <p class="basis">依據上表推論 2、3</p>
+    <ul class="pts"><li>AI 伺服器做為擔保品時，以設備融資審查這類場景為例，要能確認設備實際所在位置與出口許可，序號與保固資料可以當查核依據。</li><li>評估台灣 AI 伺服器廠的授信與投資時，可以把出口管制與客戶審查的深度列入。</li></ul>
+  </div>
+  <p class="src">來源：<a href="https://www.npr.org/2026/12/03/nx-s1-6058837/nvidia-jensen-huang-senate-hearing">NPR 12/3</a>｜<a href="https://abcnews.com/Politics/key-takeaways-jensen-huangs-heated-congressional-hearing/story?id=138644278">ABC News 12/3</a>｜<a href="https://www.cbsnews.com/live-updates/jensen-huang-nvidia-testimony-senate-banking-china-ai-chips/">CBS News 12/3</a>｜<a href="https://technews.tw/2026/11/30/gigabyte-clarifies-reports-of-gb300-entering-china/">科技新報 11/30</a>｜<a href="https://money.udn.com/money/story/5612/9910393">經濟日報 11/30</a></p>
+</div></section>
+
+<!-- c3 -->
+<section class="sec" id="c3"><div class="wrap">
+  <span class="lane">國際巨頭</span>
+  <h2 class="h2">AWS 把 Claude 放進客戶自己的機房執行，並讓每個 AI 代理有獨立身分</h2>
+  <p class="lede">有些法規要求敏感資料只能留在自己的機房，這類企業過去用不到 Claude 這類只在雲端提供的模型。AWS 在 12 月 1 日開始的 re:Invent 年會宣布，透過 AWS AI Factories（由 AWS 在客戶機房裡建置並營運的整套 AI 設備），企業可以在自己的資料中心執行 Claude。</p>
+  <div class="body2">
+    <div>
+      <h3 class="sub">新聞重點</h3>
+      <ul class="pts">
+        <li>客戶提供機房空間與電力，AWS 部署並營運設備，晶片可用 AWS 自製的 Trainium、輝達 GPU，或兩者並用</li>
+        <li>模型在客戶機房內運算，輸入與輸出預設留在機房；可用 Claude Opus、Sonnet、Haiku</li>
+        <li>Anthropic 舉的例子：法規要求帳戶紀錄留在自家機房的銀行，可以用 Claude 做詐欺防制、洗錢調查</li>
+        <li>同場推出 IAM for agents（預覽版），每個 AI 代理在執行時取得自己可驗證的身分，不再借用員工的帳號</li>
+      </ul>
+    </div>
+    <ol class="vt">
+      <li><span class="d">11 / 23</span><p><b>亞馬遜買下 Decart 晶片優化技術</b></p></li>
+      <li class="now"><span class="d">12 / 01</span><p><b>re:Invent 主題演講</b>發表 Ergo、IAM for agents、Greenlight</p></li>
+      <li class="now"><span class="d">12 / 02</span><p><b>Claude via AWS AI Factories 公布</b></p></li>
+      <li class="next"><span class="d">2027</span><p>下半年 Trainium4 伺服器量產</p></li>
+    </ol>
+  </div>
+  <table class="reason">
+    <caption>為什麼現在把模型送進客戶機房</caption>
+    <thead><tr><th>事實（其他報導）</th><th>本站推論（非新聞內容）</th></tr></thead>
+    <tbody>
+      <tr><td data-label="事實（其他報導）"><ul class="pts"><li><b>硬體隔離</b>AI Factories 使用新版 Nitro v7 硬體隔離工作負載，模型供應商與 AWS 都無法存取企業的提示、輸出與上傳檔案。亞馬遜說，這是 Anthropic 首度同意在客戶端部署的原因之一。<span class="cite">Yahoo Tech 12/2</span></li><li><b>開放權重的競爭</b>企業越來越多採用開放權重模型（可以下載到自己硬體上執行的模型），不必信任專有模型公司。<span class="cite">Yahoo Tech 12/2</span></li></ul></td><td data-label="本站推論" class="inf"><span class="n">推論 1</span><b>為什麼現在做</b>封閉模型過去只能在雲端用，遇到資料不能出機房的客戶，就輸給開放權重模型。用硬體隔離讓模型公司放心，封閉模型也能進機房。</td></tr>
+      <tr><td data-label="事實（其他報導）"><ul class="pts"><li><b>亞馬遜也出開放權重</b>同場發表的 Ergo 可以從 Hugging Face 下載，在自己的硬體上執行；亞馬遜自家測試中勝過所有受測的開放權重模型。<span class="cite">Logicata 12/1</span></li><li><b>自建成本上升</b>AWS 執行長 Garman 說，自建機房的伺服器成本上漲近三倍，CPU 與記憶體常常缺貨。<span class="cite">Logicata 12/1</span></li></ul></td><td data-label="本站推論" class="inf"><span class="n">推論 2</span><b>對其他巨頭</b>亞馬遜同時提供兩條路：封閉模型送進機房，開放權重模型自己下載。微軟、Google 也得回應同樣的需求，模型公司之間會比誰能進到客戶機房。</td></tr>
+      <tr><td data-label="事實（其他報導）"><ul class="pts"><li><b>代理借用員工帳號</b>AWS 說明，目前最常見的做法是員工把自己的帳密交給代理，權限太大、時間太長，也分不出是人還是代理做的。<span class="cite">Logicata 12/1</span></li><li><b>寫死的規則</b>Greenlight（預覽版）以自動推理把代理限制在無法繞過的規則內，基本規則包括禁止資料外流與擅自提高權限。<span class="cite">Logicata 12/1</span></li></ul></td><td data-label="本站推論" class="inf"><span class="n">推論 3</span><b>代理治理成了雲端的基本功能</b>上週 Google 規定代理存取 Workspace 要走官方管道，這週 AWS 給代理獨立身分。兩家做的是同一件事：代理有自己的身分，能做什麼事先寫死。</td></tr>
+    </tbody>
+  </table>
+  <div class="fin2">
+    <h3 class="sub">對金融業（本站分析）</h3>
+    <p class="basis">依據上表推論 1、3</p>
+    <ul class="pts"><li>資料不能離開機房的工作，選項變多了。以洗錢調查、交易監控這類含敏感個資的場景為例，評估時要看隔離機制，以及設備由廠商營運、機房由自己管時的責任劃分。</li><li>導入 AI 代理時，不讓代理沿用員工帳號，給它獨立身分與最小權限。</li></ul>
+  </div>
+  <p class="src">來源：<a href="https://claude.com/resources/articles/new-ways-to-build-with-claude-on-aws">Claude 12/2</a>｜<a href="https://tech.yahoo.com/ai/claude/articles/aws-making-anthropic-claude-available-140000600.html">Yahoo Tech 12/2</a>｜<a href="https://www.logicata.com/blog/31-announcements-aws-reinvent-2026-keynote/">Logicata 12/1</a></p>
+</div></section>
+
+<!-- c4 -->
+<section class="sec" id="c4"><div class="wrap">
+  <span class="lane">國際巨頭</span>
+  <h2 class="h2">ChatGPT 的 dots 代理開放給 Plus 用戶，美國用戶可以讓它代為結帳</h2>
+  <p class="lede">dots 是 ChatGPT 裡會主動替使用者做事的個人代理，例如發現網路帳單漲價，就去找更便宜的方案。OpenAI 12 月 2 日宣布開放給全球 Plus 付費方案，並推出 ChatGPT Wallet，讓 dots 在使用者核准後代為完成購物結帳。</p>
+  <div class="body2">
+    <div>
+      <h3 class="sub">新聞重點</h3>
+      <ul class="pts">
+        <li>Plus、Pro、Business Standard、Business Premium 全球可用，首度開放歐洲經濟區、英國、瑞士；Enterprise 預設開啟</li>
+        <li>Wallet 與 American Express、Chase、Mastercard、Visa 合作建置；每筆購物都要使用者審核，卡片資料對代理與商家都保密</li>
+        <li>Wallet 目前只開放美國的 Plus 與 Pro 用戶</li>
+        <li>經使用者同意，可以填入 1Password 或 ChatGPT 密碼管理器裡存的帳密登入網站</li>
+        <li>可以讀取使用者選擇分享的 Finances 等外掛資訊，例如標出悄悄漲價的訂閱</li>
+      </ul>
+    </div>
+    <ol class="vt">
+      <li><span class="d">9 月</span><p><b>dots 推出</b></p></li>
+      <li><span class="d">11 / 13</span><p><b>Google Gemini 連結 Google 錢包</b>只能讀取</p></li>
+      <li><span class="d">11 / 24</span><p><b>英國 FCA 聲明</b>AI 代理做金融業務可能要執照</p></li>
+      <li class="now"><span class="d">12 / 02</span><p><b>開放 Plus、推出 Wallet</b></p></li>
+      <li class="next"><span class="d">2027</span><p>1 月 14 日起 Enterprise 開始計費</p></li>
+    </ol>
+  </div>
+  <table class="reason">
+    <caption>為什麼搶著讓代理付款</caption>
+    <thead><tr><th>事實（其他報導）</th><th>本站推論（非新聞內容）</th></tr></thead>
+    <tbody>
+      <tr><td data-label="事實（其他報導）"><ul class="pts"><li><b>Google 停在讀取</b>美國 Gemini 用戶可以連結 Google 錢包，依消費紀錄回答理財問題，但不能移動、管理或投資資金；之後擴到搜尋的 AI 模式，依綁定的信用卡建議怎麼拿到最多回饋。<span class="cite">Google 11/13、11/23</span></li></ul></td><td data-label="本站推論" class="inf"><span class="n">推論 1</span><b>為什麼搶付款</b>代理要完成購物，最後一步就是付款。誰先拿到「代理付款」的位置，誰就掌握交易入口。Google 停在讀取，OpenAI 已經做到結帳。</td></tr>
+      <tr><td data-label="事實（其他報導）"><ul class="pts"><li><b>英國監理</b>英國金融行為監管局（FCA）表示，AI 代理若進行交易、移動資金，業者可能需要取得許可。<span class="cite">Reuters（WHTC 轉載）11/24</span></li><li><b>英格蘭銀行</b>部分銀行已限制第三方代理存取客戶帳戶，並強調要能追溯是哪個代理、代表誰、用了什麼權限。<span class="cite">Bank of England 11/26</span></li></ul></td><td data-label="本站推論" class="inf"><span class="n">推論 2</span><b>先開美國</b>英國與歐洲用戶有 dots 但不能結帳，和監理機關對代理付款的保留態度一致。各國監理規定，決定代理付款能推到哪裡。</td></tr>
+      <tr><td data-label="事實（其他報導）"><ul class="pts"><li><b>Meta 也先避開帳戶</b>Meta 的 AI 代理 Muse 英國版可代辦續保、追退款、網購，但不能讀取銀行餘額、投資持股或房貸資訊。<span class="cite">Dataconomy 11/27</span></li></ul></td><td data-label="本站推論" class="inf"><span class="n">推論 3</span><b>對其他巨頭</b>各家都先做購物與代辦，碰到銀行帳戶與資金移動就放慢。OpenAI 的做法是拉卡組織與發卡機構一起設計，讓付款沿用金融機構既有的授權機制。</td></tr>
+    </tbody>
+  </table>
+  <div class="fin2">
+    <h3 class="sub">對金融業（本站分析）</h3>
+    <p class="basis">依據上表推論 1、3</p>
+    <ul class="pts"><li>客戶的交易以後可能由代理發起。授權驗證與爭議處理要分得出是本人還是代理、代理拿到哪些授權，以信用卡交易監控這類場景為例。</li><li>卡組織與發卡機構已經直接參與代理付款的設計，發卡業務可以留意卡組織的相關規格。</li></ul>
+  </div>
+  <p class="src">來源：<a href="https://openai.com/index/bringing-dots-to-more-people-in-chatgpt/">OpenAI 12/2</a>｜<a href="https://mlq.ai/news/openai-opens-dots-agents-to-chatgpt-plus-worldwide-and-adds-a-wallet-for-purchases/">MLQ.ai 12/2</a>｜<a href="https://blog.google/innovation-and-ai/products/gemini-app/google-wallet-gemini-app/">Google 11/13</a>｜<a href="https://whtc.com/2026/11/24/ai-agents-could-trigger-financial-regulation-for-tech-firms-uk-watchdog-says/">Reuters（WHTC 轉載）11/24</a>｜<a href="https://www.bankofengland.co.uk/financial-policy-committee-record/2026/november-2026">Bank of England 11/26</a>｜<a href="https://dataconomy.com/2026/11/27/meta-rejects-fca-sandbox-test-for-muse-ai-agent-in-uk/">Dataconomy 11/27</a></p>
+</div></section>
+
+<!-- c5 -->
+<section class="sec" id="c5"><div class="wrap">
+  <span class="lane">國際巨頭</span>
+  <h2 class="h2">微軟開始單獨販售 Copilot，企業不必先訂閱 Microsoft 365</h2>
+  <p class="lede">Copilot 是微軟的辦公室 AI 助理，2023 年商用推出時，企業必須先訂閱 Microsoft 365 才能加購。12 月 1 日起，商業、教育、政府與非營利客戶都可以單獨購買，價格不變。</p>
+  <div class="body2">
+    <div>
+      <h3 class="sub">新聞重點</h3>
+      <ul class="pts">
+        <li>Microsoft 365 Copilot（300 人以上）每人每月 30 美元，Copilot Business（300 人以下）21 美元，12/31 前有 15% 優惠</li>
+        <li>單獨版可用 OpenAI 與 Anthropic 的模型，在 Copilot 裡處理 Word、Excel、PowerPoint 的工作，也能用外掛連 Google 雲端硬碟、試算表、日曆</li>
+        <li>依使用者信件、會議、文件回答的 Work IQ，以及在 Outlook、Teams 裡使用，仍需要 Microsoft 365 授權</li>
+        <li>微軟引用 GigaOm 報告說，一般使用者用 Copilot，比 Claude 便宜 84%、比 ChatGPT 便宜 63%</li>
+      </ul>
+    </div>
+    <ol class="vt">
+      <li><span class="d">2023</span><p><b>Copilot 商用推出</b>需搭配 Microsoft 365</p></li>
+      <li><span class="d">11 / 12</span><p><b>Outlook、Copilot 當機近 24 小時</b></p></li>
+      <li><span class="d">11 / 30</span><p><b>AWS 發表 Quick Docs、Sheets、Slides</b></p></li>
+      <li class="now"><span class="d">12 / 01</span><p><b>Copilot 單獨販售</b></p></li>
+      <li class="next"><span class="d">12 月</span><p>Quick Docs 開放預覽；Sheets、Slides 2027 年 1 月</p></li>
+    </ol>
+  </div>
+  <table class="reason">
+    <caption>為什麼拆開賣</caption>
+    <thead><tr><th>事實（其他報導）</th><th>本站推論（非新聞內容）</th></tr></thead>
+    <tbody>
+      <tr><td data-label="事實（其他報導）"><ul class="pts"><li><b>亞馬遜進場</b>AWS 11 月 30 日發表 Quick Docs、Quick Sheets、Quick Slides，員工與 AI 代理在同一份檔案上協作，代理有自己的游標，可以直接修改、留言；Quick 每人每月 20 美元起。<span class="cite">TechCrunch 11/30</span></li><li><b>AI 公司也做文件</b>OpenAI 9 月在 ChatGPT 推出 Space 與 Pages，Anthropic 也為 Claude 推出 Docs 與 Slides。<span class="cite">TechCrunch 11/30</span></li></ul></td><td data-label="本站推論" class="inf"><span class="n">推論 1</span><b>為什麼拆開賣</b>辦公室軟體的入口正被各家 AI 助理分食。用 Google Workspace 的企業過去買不到 Copilot，拆開賣才能搶這群客戶。</td></tr>
+      <tr><td data-label="事實（其他報導）"><ul class="pts"><li><b>當機的代價</b>11 月 12 日的當機讓 Outlook、SharePoint、Copilot 停擺近 24 小時。微軟商業部門主管 Althoff 12 月 1 日說，會讓 Microsoft 365 商業雲營收成長少 1 至 2 個百分點，至少 2 億美元，「我們讓全世界失望了」。<span class="cite">24/7 Wall St. 12/2</span></li><li><b>續約籌碼</b>大客戶續約時可以拿當機議價，但搬遷數萬名員工的郵件與檔案又慢又貴，大量出走不太可能。<span class="cite">24/7 Wall St. 12/2</span></li></ul></td><td data-label="本站推論" class="inf"><span class="n">推論 2</span><b>綁在一起的風險</b>信件、檔案、AI 助理都在同一家，一次當機全部停擺。拆開賣之後，客戶多了不同組合的可能，但真正要換套件的成本仍高。</td></tr>
+      <tr><td data-label="事實（其他報導）"><ul class="pts"><li><b>Google 守住入口</b>Google 規定 2027 年 2 月起，外部 AI 代理存取 Gmail、雲端硬碟一律走官方管道，資料不能拿去訓練模型。<span class="cite">Help Net Security 11/26</span></li></ul></td><td data-label="本站推論" class="inf"><span class="n">推論 3</span><b>對其他巨頭</b>三家在搶同一個入口：Google 管住別家代理進 Gmail，微軟讓 Copilot 接 Google 雲端硬碟，亞馬遜從頭做一套文件工具。企業資料放在哪一家，AI 助理就容易選那一家。</td></tr>
+    </tbody>
+  </table>
+  <div class="fin2">
+    <h3 class="sub">對金融業（本站分析）</h3>
+    <p class="basis">依據上表推論 2、3</p>
+    <ul class="pts"><li>辦公室 AI 助理的選擇變多，評估時要看它能讀哪些資料、資料存在哪裡，以會議紀錄整理、報告初稿這類場景為例。</li><li>信件與 AI 助理同一家時，當機會一起停擺，要先想好替代流程。</li></ul>
+  </div>
+  <p class="src">來源：<a href="https://www.notebookcheck.net/Microsoft-launches-standalone-Copilot-no-Microsoft-365-licence-needed.1465178.0.html">Notebookcheck 12/2</a>｜<a href="https://techcrunch.com/2026/11/30/amazon-launches-ai-native-docs-sheets-and-slides-to-challenge-microsoft-and-google/">TechCrunch 11/30</a>｜<a href="https://247wallst.com/investing/2026/12/02/we-let-the-world-down-microsofts-outlook-outage-could-cost-nearly-500-million/">24/7 Wall St. 12/2</a>｜<a href="https://www.helpnetsecurity.com/2026/11/26/google-ai-agent-security-requirements/">Help Net Security 11/26</a></p>
+</div></section>
+
+<!-- 台灣 -->
+<section class="sec" id="peers"><div class="wrap">
+  <span class="lane">台灣 AI 與同業</span>
+  <h2 class="h2">台灣這週的 AI 動作</h2>
+  <div class="feature" style="grid-template-columns:1fr">
+    <div>
+      <div class="co">國泰人壽</div>
+      <h3 class="h3">在國際精算師大會發表 8 項 AI 應用，醫療文件的欄位辨識正確率從 54.5% 提高到 93.1%</h3>
+      <ul class="pts" style="margin-top:.75rem">
+        <li>12 月 4 日公布，在第 33 屆國際精算師大會（ICA）發表 8 項應用，涵蓋保戶防詐、智慧核保、保單服務、AI 治理與精算應用</li>
+        <li><b>Doc AI</b>以「多代理式 AI」分工處理格式與語言多元的醫療文件；試辦中，傳統 OCR 的欄位辨識正確率 54.5%，Doc AI 達 93.1%</li>
+        <li><b>資料怎麼處理</b>系統以在公司內部處理為主，需要時先做個資遮蔽，再與雲端模型協作</li>
+        <li><b>條款查詢</b>用 Reflective-RAG 協助精算與商品開發同仁查條款、檢核給付公式；近 100 筆測試案例的正確性、完整性評分均超過 90%，無關問題攔截準確率 99%</li>
+      </ul>
+      <div class="ana"><h3 class="sub">本站分析（推論，非新聞內容）</h3>
+        <p>醫療文件含大量個資，國泰人壽的切法是內部處理為主，要送雲端前先遮蔽。這是敏感資料與雲端模型之間的一種分工方式。</p>
+        <p>條款問答公布了測試題數、評分項目與攔截率。評估 AI 回答品質時，先準備固定題組、分項打分，並把「不該回答的問題有沒有擋下來」列為指標，這套方法可以參考。</p></div>
+      <p class="src"><a href="https://www.cathayholdings.com/holdings/lastest_news/news_archive/newsarticle?newsID=NTcx8r3uKUG6ZDA4_9ovAA">國泰金控新聞稿 12/4</a></p>
+    </div>
+  </div>
+
+  <div class="duo">
+    <div>
+      <div class="co">國泰產險</div>
+      <h3 class="h3">3 項核保與理賠系統取得發明專利，判決判讀時間從 30 分鐘縮短到約 5 分鐘</h3>
+      <p>12 月 1 日公布。「SmartBiz商業險核保平台」把案件資料、核保規則與地理風險分析整合在一起，一件商業火險報價可節省近 4 成時間，只需 25 分鐘。「Smart Claim AI智能體傷估損」把法院判決轉成可分析的資料，協助理賠人員找相似案例，每篇判決判讀時間從 30 分鐘縮短到約 5 分鐘。「理賠理算書生成系統」整理案件經過並產生報告，作業時間縮短逾 6 成。三項系統最後都由核保或理賠人員判斷與審核。</p>
+      <p class="guess"><b>本站分析</b>三項都是把資深人員的判斷經驗整理成系統規則，AI 負責找資料、整理資料，決定由人做。系統與人員判斷不同時蒐集差異回饋，也讓規則能持續修正。</p>
+      <p class="src"><a href="https://www.cathayholdings.com/holdings/lastest_news/news_archive/newsarticle?newsID=jVdwWoQxGke8fzbXkQPbnA">國泰金控新聞稿 12/1</a></p>
+    </div>
+    <div>
+      <div class="co">玉山銀行、台新銀行</div>
+      <h3 class="h3">獲臺灣AI影響力大獎，得獎案例集中在授信與推薦</h3>
+      <p>11 月 30 日 IT Matters Awards 頒獎。玉山銀行獲「標竿AI組織獎」，並以「AI財力評估模型」獲「AI服務創新獎」；這個模型以多元資料推估收入，解決自由工作者等新興職業難以取得財力證明的問題，玉山說它是國內首批通過金融創新試辦並正式落地的 AI 財力評估方案。台新銀行以「RICHIE智慧推薦引擎」獲「AI服務創新獎」，導入後推薦轉換率提升 24%，目標擴大到 1,000 萬名客戶；台新新光金控獲「最佳IT雇主獎」，近一年數位人才自願離職率降低約二成。</p>
+      <p class="guess"><b>本站分析</b>授信與推薦都直接影響客戶權益，模型要說得出依據。財力評估模型先經過金融創新試辦才落地，可以看成一條先在監理框架內試、再上線的路徑。</p>
+      <p class="src"><a href="https://www.esunfhc.com/zh-tw/news-center/news-center/news/detail?id=4FA3BC4E1FB0446DB83EA73FD6017232&amp;p=C184F013F5EA4654">玉山金控新聞稿 11/30</a>｜<a href="https://www.tsholdings.com.tw/tsh/news/latest/1796022493410-00001/">台新新光金控新聞稿 11/30</a></p>
+    </div>
+  </div>
+</div></section>
+
+<!-- 金融監理：金管會 -->
+<section class="sec" id="fin"><div class="wrap">
+  <span class="lane">金融監理</span>
+  <h2 class="h2">金管會主委表示 OTP 簡訊驗證將退場，銀行改採更高階的數位身分認證</h2>
+  <p class="lede">網銀盜轉案持續擴大。金管會主委彭金隆 11 月 30 日在立法院財政委員會，就「金融資安韌性發展藍圖辦理情況」專題報告並備詢，表示未來朝全面改採更高階數位身分認證的方向推動，不再使用 OTP（一次性密碼）簡訊驗證。</p>
+  <div class="body2">
+    <div>
+      <ul class="pts">
+        <li><b>為什麼 OTP 不夠</b>交易 App 與 OTP 簡訊都在同一支手機上，手機一旦被植入木馬，簡訊就可能被攔截</li>
+        <li><b>時程</b>金管會 5 月 18 日已函請銀行公會檢討；銀行局長童政彰說，銀行公會預計明年第 1 季提出報告，決定是否全面取消 OTP。明年資安列為金檢重點</li>
+        <li><b>責任歸屬</b>參考過去信用卡盜刷的處理經驗，依個案認定</li>
+        <li><b>通報落差</b>立委質疑受害銀行 18 家、通報只有 8 家。彭金隆說明，重大偶發事件通報有兩種情況：確實被駭，或媒體報導影響商譽</li>
+        <li><b>書面報告</b>金融業內部導入代理 AI，要依應用場景分級管理，涉及交易等重要動作仍須由人工最後確認；後量子密碼要納入企業風險治理，並建立密碼技術清單（CBOM）</li>
+      </ul>
+      <div class="ana"><h3 class="sub">本站分析（推論，非新聞內容）</h3>
+        <p>這次盜轉案的關鍵是，App 和驗證簡訊在同一支手機上，手機被控制，兩道關卡等於一道。改用生物辨識可以擋掉簡訊被攔截，但如果歹徒仍能遠端操控手機，交易端還是要能看出行為異常，以異常交易偵測這類高頻、規則明確的場景為例。</p>
+        <p>書面報告裡的兩件事，這週國際上都有對應：代理 AI 涉及交易要人工確認，對應 ChatGPT 讓代理結帳；後量子密碼，對應美國政府要求加速遷移。</p></div>
+    </div>
+    <ol class="vt">
+      <li><span class="d">5 / 18</span><p><b>函請銀行公會檢討 OTP</b></p></li>
+      <li><span class="d">6 月</span><p><b>發布後量子密碼遷移參考指引</b></p></li>
+      <li><span class="d">11 / 26</span><p><b>刑事局公布盜轉手法</b>同日要求 14 項資安自評</p></li>
+      <li class="now"><span class="d">11 / 30</span><p><b>立法院專題報告</b></p></li>
+      <li class="next"><span class="d">年底</span><p>資安自評提報董事會</p></li>
+      <li class="next"><span class="d">2027 Q1</span><p>銀行公會提出 OTP 檢討報告</p></li>
+    </ol>
+  </div>
+  <p class="src">來源：<a href="https://www.knews.com.tw/news/4567D27848CB5D2049E5AB80CF6B50F7">知新聞 11/30</a>｜<a href="https://www.taisounds.com/news/content/79/312626">太報 11/30</a>｜<a href="https://tw.news.yahoo.com/%E5%AD%98%E6%AC%BE%E7%9B%9C%E8%BD%89%E9%A0%BB%E5%82%B3-%E9%87%91%E7%AE%A1%E6%9C%83%E4%B8%BB%E5%A7%94-otp%E9%A9%97%E8%AD%89%E5%B0%87%E9%80%80%E5%A0%B4-042123677.html">NOWnews（Yahoo 轉載）11/30</a>｜<a href="https://www.ctee.com.tw/news/20261127701609-430301">工商時報 11/27</a></p>
+</div></section>
+
+<!-- 建議 -->
+<section class="sec" id="recs"><div class="wrap">
+  <h2 class="h2">對元大的三個建議</h2>
+  <ol class="recs">
+    <li><div>
+      <h3>先把加密盤點清楚，再排遷移順序</h3>
+      <p>照金管會指引建立密碼技術清單，從網路銀行登入、數位憑證、對外介面這些用量最大的地方開始。長期保存的帳戶與交易資料優先評估。</p>
+      <p>委外與雲端供應商的後量子時程，續約時一併問清楚，必要時寫進合約。</p>
+      <p class="why">依據：<a href="#c1">AI 找出加密弱點</a>、<a href="#fin">OTP 將退場</a></p>
+    </div></li>
+    <li><div>
+      <h3>代理碰到錢與身分的地方，先定好規則</h3>
+      <p>內部代理不沿用員工帳號，給獨立身分與最小權限；涉及交易的動作由人最後確認，對應金管會書面報告的要求。</p>
+      <p>對外則要預備客戶交易由代理發起的情況：授權驗證與爭議處理分得出本人與代理，以信用卡交易監控這類場景為例。</p>
+      <p class="why">依據：<a href="#c3">Claude 進客戶機房</a>、<a href="#c4">dots 代刷卡</a>、<a href="#fin">OTP 將退場</a></p>
+    </div></li>
+    <li><div>
+      <h3>處理敏感資料的 AI，用同一套標準比較</h3>
+      <p>放進機房的封閉模型、自行下載的開放權重模型、遮蔽後送雲端，三種做法都有人在用。比較時看隔離機制、維運責任、當機時的替代流程，以及固定題組的測試結果。</p>
+      <p>授信面，AI 伺服器當擔保品時，要確認設備實際位置與出口許可。</p>
+      <p class="why">依據：<a href="#c2">黃仁勳參院作證</a>、<a href="#c3">Claude 進客戶機房</a>、<a href="#c5">Copilot 單獨賣</a>、<a href="#peers">台灣 AI</a></p>
+    </div></li>
+  </ol>
+</div></section>
+
+<!-- 巨頭算盤 -->
+<section class="sec" id="ledger"><div class="wrap">
+  <h2 class="h2">巨頭算盤</h2>
+  <table class="ledger">
+    <thead><tr><th>公司</th><th>這週做了什麼</th><th>想要什麼（本站分析）</th></tr></thead>
+    <tbody>
+      <tr><td><a href="#c1">OpenAI</a></td><td><ul class="pts"><li>與 Anthropic 聯合聲明，自家加密遷移提前到 2027 年上半年</li><li>dots 開放 Plus 用戶，推出 ChatGPT Wallet</li></ul></td><td>拿下代理付款的入口，同時讓政府看到它會自己管住危險能力</td></tr>
+      <tr><td><a href="#c3">Anthropic</a></td><td><ul class="pts"><li>公布後量子標準的理論弱點研究</li><li>與 OpenAI 聯合聲明</li><li>Claude 透過 AWS AI Factories 進入客戶機房</li></ul></td><td>打進資料不能上雲的受監理產業，不讓這塊市場留給開放權重模型</td></tr>
+      <tr><td><a href="#c3">亞馬遜</a></td><td><ul class="pts"><li>AI Factories 支援 Claude</li><li>發表開放權重模型 Ergo、IAM for agents、Greenlight</li><li>發表 Quick Docs、Sheets、Slides</li></ul></td><td>從雲端延伸到客戶機房與辦公室文件，讓企業的 AI 工作都經過 AWS</td></tr>
+      <tr><td><a href="#c5">微軟</a></td><td><ul class="pts"><li>Copilot 不必搭配 Microsoft 365 就能購買</li><li>承認當機將拖累雲端營收成長</li></ul></td><td>把 Copilot 賣進用 Google Workspace 的企業，守住辦公室 AI 助理的位置</td></tr>
+      <tr><td><a href="#c2">輝達</a></td><td><ul class="pts"><li>黃仁勳赴眾院閉門訪談與參院公開作證</li><li>要求客戶使用追蹤晶片的軟體</li></ul></td><td>證明出口管控做得到，避免國會把調查擴大成新的立法限制</td></tr>
+    </tbody>
+  </table>
+</div></section>
+
+</main>
+
+<script>
+// 目錄標出目前讀到哪一節
+(function () {
+  var links = document.querySelectorAll('.side a[href^="#"]');
+  if (!('IntersectionObserver' in window)) return;
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) {
+      if (!e.isIntersecting) return;
+      links.forEach(function (a) { if (a.hash === '#' + e.target.id) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    });
+  }, { rootMargin: '-40% 0px -55% 0px' });
+  document.querySelectorAll('main > [id]').forEach(function (s) { io.observe(s); });
+})();
+</script>
+<!--TOC:START-->
+<style>
+  #pgTocBtn { position:fixed; right:18px; bottom:22px; z-index:60; display:none;
+              align-items:center; gap:6px; padding:10px 14px; border:0; border-radius:999px;
+              background:#1e3a8a; color:#fff; font-size:13px; font-weight:800; cursor:pointer;
+              box-shadow:0 6px 24px rgba(15,36,96,.35); }
+  #pgTocBtn.ready { display:inline-flex; }
+  #pgTocPanel { position:fixed; right:18px; bottom:76px; z-index:60; display:none;
+                width:min(300px, calc(100vw - 36px)); max-height:60vh; overflow-y:auto;
+                background:#fff; border-radius:16px; padding:8px;
+                box-shadow:0 16px 48px rgba(15,23,42,.25); }
+  #pgTocPanel.open { display:block; }
+  #pgTocPanel a { display:flex; gap:9px; padding:9px 11px; border-radius:10px;
+                  font-size:13.5px; line-height:1.5; color:#334155; text-decoration:none; }
+  #pgTocPanel a:hover { background:#f1f5f9; color:var(--brand-700, #1e3a8a); }
+  #pgTocPanel a .n { flex:none; font-size:10px; font-weight:800; letter-spacing:.1em;
+                     color:#94a3b8; padding-top:3px; }
+  main section[id] { scroll-margin-top:5rem; }
+  body:has(#toc) #pgTocBtn.ready { display:none; }
+  @media (max-width:1023px) { body:has(#toc) #pgTocBtn.ready { display:inline-flex; } }
+</style>
+<button id="pgTocBtn" aria-expanded="false">
+  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>本篇目錄
+</button>
+<nav id="pgTocPanel" aria-label="本篇目錄"></nav>
+<script>
+(function () {
+  const btn = document.getElementById('pgTocBtn');
+  const panel = document.getElementById('pgTocPanel');
+  const secs = [...document.querySelectorAll('main section[id]')]
+    .map(s => [s.id, s.querySelector('h2'), s.querySelector('.sec-no')])
+    .filter(([, h2]) => h2);
+  if (secs.length < 2) return;
+  panel.innerHTML = secs.map(([id, h2, no], i) =>
+    `<a href="#${id}"><span class="n">${no ? no.textContent.trim() : String(i + 1).padStart(2, '0')}</span>`
+    + `<span>${h2.textContent.trim()}</span></a>`).join('');
+  btn.classList.add('ready');
+  const close = () => { panel.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); };
+  btn.addEventListener('click', e => {
+    e.stopPropagation();
+    const open = !panel.classList.contains('open');
+    panel.classList.toggle('open', open);
+    btn.setAttribute('aria-expanded', String(open));
+  });
+  panel.addEventListener('click', e => { if (e.target.closest('a')) close(); });
+  document.addEventListener('click', e => { if (!panel.contains(e.target)) close(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+})();
+</script>
+<!--TOC:END-->
+<!--FOOT:START-->
+<div class="max-w-6xl mx-auto px-5 pb-10 text-center">
+  <a href="../news.html" class="inline-flex items-center gap-1.5 text-sm text-slate-400 hover:text-blue-700 transition-colors">
+    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>回 AI 新聞深度解讀
+  </a>
+</div>
+<!--FOOT:END-->
+</body>
+</html>
